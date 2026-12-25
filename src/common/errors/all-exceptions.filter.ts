@@ -1,12 +1,15 @@
 import {
   ArgumentsHost,
+  BadRequestException,
   Catch,
   ExceptionFilter,
   HttpException,
   HttpStatus,
   Logger,
+  PayloadTooLargeException,
 } from '@nestjs/common';
 import { Request, Response } from 'express';
+import { MulterError } from 'multer';
 import {
   GENERIC_ERROR_MESSAGE,
   safeErrorMessage,
@@ -19,6 +22,22 @@ const STRIPPED_KEYS = new Set([
   'parameters',
   'driverError',
 ]);
+
+/**
+ * Turns an upload error into a 4xx answer. Nest 10 compares multer's message
+ * texts, and multer changed and added some, so those errors would become a 500.
+ */
+function fromUploadError(exception: unknown): unknown {
+  if (!(exception instanceof MulterError)) return exception;
+  // Newer than the codes in @types/multer.
+  const code: string = exception.code;
+  if (code === 'LIMIT_FILE_SIZE') {
+    return new PayloadTooLargeException(exception.message);
+  }
+  return new BadRequestException(
+    code === 'LIMIT_UNEXPECTED_FILE' ? 'Unexpected field' : exception.message,
+  );
+}
 
 /**
  * Global catch-all exception filter.
@@ -37,10 +56,12 @@ const STRIPPED_KEYS = new Set([
 export class AllExceptionsFilter implements ExceptionFilter {
   private readonly logger = new Logger(AllExceptionsFilter.name);
 
-  catch(exception: unknown, host: ArgumentsHost): void {
+  catch(error: unknown, host: ArgumentsHost): void {
     if (host.getType() !== 'http') {
-      throw exception;
+      throw error;
     }
+
+    const exception = fromUploadError(error);
 
     const ctx = host.switchToHttp();
     const response = ctx.getResponse<Response>();

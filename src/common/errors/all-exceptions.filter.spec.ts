@@ -5,6 +5,7 @@ import {
   HttpException,
   HttpStatus,
 } from '@nestjs/common';
+import { ErrorCode, MulterError } from 'multer';
 import { AllExceptionsFilter } from './all-exceptions.filter';
 import { GENERIC_ERROR_MESSAGE } from './safe-error-message';
 
@@ -28,6 +29,17 @@ function makeHost(overrides?: { type?: string; headersSent?: boolean }) {
 
 describe('AllExceptionsFilter', () => {
   const filter = new AllExceptionsFilter();
+
+  it.each([
+    ['LIMIT_FILE_SIZE', 413, 'File too large'],
+    ['LIMIT_UNEXPECTED_FILE', 400, 'Unexpected field'],
+    ['LIMIT_FIELD_NESTING', 400, 'Field name nesting too deep'],
+  ])('answers the upload error %s with %i', (code, expected, message) => {
+    const { host, status, json } = makeHost();
+    filter.catch(new MulterError(code as ErrorCode, 'logo'), host);
+    expect(status).toHaveBeenCalledWith(expected);
+    expect(json).toHaveBeenCalledWith(expect.objectContaining({ message }));
+  });
 
   it('hides SQL/schema details from unhandled errors and returns 500', () => {
     const { host, status, json } = makeHost();

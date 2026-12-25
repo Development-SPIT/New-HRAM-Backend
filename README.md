@@ -6,7 +6,7 @@ NestJS 10, PostgreSQL and Redis. It has its own database, settings and keys, and
 
 | # | Step | Command |
 |---|---|---|
-| 1 | Install (Node.js 20 or later) | `npm ci` |
+| 1 | Install (Node.js 20.19 or later) | `npm ci` |
 | 2 | Create the database | See [database_docs/README.md](database_docs/README.md) |
 | 3 | Create the settings file, then fill in every `<...>` | `copy .env.example .env` |
 | 4 | Create the signing key | `npm run generate-key` |
