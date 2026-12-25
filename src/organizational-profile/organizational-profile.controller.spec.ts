@@ -47,6 +47,36 @@ describe('OrganizationalProfileController user endpoints', () => {
     expect(statusOf(err)).toBe(400);
   });
 
+  it('insert-new-user without a password needs an invitation', async () => {
+    const user = { first_name: 'A', users_business_email: 'a@b.co' };
+    const err = await ctrl.createNewUser(user, { cookies: {} }).catch((e: any) => e);
+    expect(statusOf(err)).toBe(400);
+    expect(err.message).toContain('password is required');
+    const invited = await ctrl
+      .createNewUser({ ...user, invite_user: true }, { cookies: {} })
+      .catch((e: any) => e);
+    expect(invited.message).not.toContain('password');
+  });
+
+  it('wrong ids and names are 400, not 500', async () => {
+    const { encrypt } = require('../common/encryption_decryption/crypto-utils');
+    const req = { cookies: { organization_id: encrypt('1') } };
+    const calls = [
+      () => ctrl.getOrgBranchById('abc', { cookies: {} }),
+      () => ctrl.deleteOrgBranch({}, req, fakeRes()),
+      () => ctrl.deleteOrgBranch({ branch_id: ['x'] }, req, fakeRes()),
+      () => ctrl.deleteOrgBranch({ branch_id: [] }, req, fakeRes()),
+      () =>
+        ctrl.editDepartment.call({ departmentService: {} }, 'abc', {}),
+      () => ctrl.setDesignationsValues({ newDesignationNames: 'text' }),
+      () => ctrl.setDesignationsValues({ newDesignationNames: ['a'], departmentId: 'x' }),
+    ];
+    for (const call of calls) {
+      const err = await call().catch((e: any) => e);
+      expect(statusOf(err)).toBe(400);
+    }
+  });
+
   it('update-user-management-data rejects a bad userId with 400 (NA-3916)', async () => {
     const res = fakeRes();
     await ctrl.updateUserManagementData(

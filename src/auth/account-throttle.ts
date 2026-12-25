@@ -1,5 +1,5 @@
-import { applyDecorators } from '@nestjs/common';
-import { Throttle, ThrottlerOptions } from '@nestjs/throttler';
+import { applyDecorators, ExecutionContext, Injectable } from '@nestjs/common';
+import { Throttle, ThrottlerGuard, ThrottlerOptions } from '@nestjs/throttler';
 import { createHash } from 'crypto';
 
 /**
@@ -53,7 +53,26 @@ export function accountTracker(req: any): string {
   return `${ip}|${accountIdentifier(req) ?? 'none'}`;
 }
 
-/** Add this next to ThrottlerModule.forRoot's normal IP throttler. */
+/**
+ * The normal limit counts signed-in users one by one, so people who share one
+ * office IP do not use up each other's requests. The user id comes from the
+ * signed token (sessionBindingMiddleware), never from a plain cookie. Sign-in
+ * style routes and visitors without a session are still counted per IP.
+ */
+@Injectable()
+export class UserThrottlerGuard extends ThrottlerGuard {
+  protected async getTracker(
+    req: Record<string, any>,
+    context?: ExecutionContext,
+  ): Promise<string> {
+    const userId = req.sessionClaims?.userId;
+    const isAuthRoute =
+      !context || Reflect.hasMetadata(ACCOUNT_LIMIT_METADATA, context.getHandler());
+    return userId && !isAuthRoute ? `user:${userId}` : super.getTracker(req);
+  }
+}
+
+/** Add this next to ThrottlerModule.forRoot's normal throttler. */
 export const accountThrottler: ThrottlerOptions = {
   name: ACCOUNT_THROTTLER,
   ttl: MINUTE,

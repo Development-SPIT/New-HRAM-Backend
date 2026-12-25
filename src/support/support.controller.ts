@@ -26,7 +26,8 @@ export class SupportController {
   constructor(private readonly supportService: SupportService) {}
 
   @Post("support-tickets")
-@UseGuards(ApiKeyGuard, JwtAuthGuard)
+@UseGuards(ApiKeyGuard, JwtAuthGuard, PermissionGuard)
+@RequirePermission('Help & Support', 'ADD', 'Support Tickets')
 @UseInterceptors(
   // Multer parks the file in a temporary folder; TenantFileInterceptor then
   // checks it and moves it to uploads/<orgId>/documents|images/.
@@ -121,7 +122,7 @@ async syncTicketStatus(
 
     return { success: true, message: "Status updated in org schema" };
   } catch (err) {
-    console.error("🔴 [ASSET] Sync failed:", err.message);
+    console.error("🔴 [HRMS] Ticket status sync failed:", err.message);
     return { success: false, message: safeErrorMessage(err) };
   }
 }

@@ -288,59 +288,30 @@ const attachmentUrl = attachmentPath
 
 
 async sendMessage(dto: CreateSupportMessageDto) {
-  try {
-    // ======================
-    // Fire-and-forget email
-    // ======================
-    void this.sendSupportMessageAsync(dto);
+  const html = await renderEmail(
+    EmailTemplate.SUPPORT_MESSAGE,
+    dto,
+    this.mailConfigService,
+  );
 
-    return {
-      success: true,
-      message: "Message sent successfully",
-    };
-  } catch (error) {
-    console.error(error);
-    throw new InternalServerErrorException(
-      "Failed to send message",
-    );
-  }
-}
+  // Throws when the support team did not get the message, so the user is told.
+  await this.mailService.sendEmail(
+    process.env.SUPPORT_EMAIL || "support@norbikasset.com",
+    `New Support Message – ${dto.subject}`,
+    html,
+  );
 
-
-// ======================
-// Support Message Email
-// ======================
-private async sendSupportMessageAsync(
-  dto: CreateSupportMessageDto,
-) {
-
-  try {
-    await this.mailService.sendEmail(
-      dto.email,
-      `Support Message Received – ${dto.subject}`,
-      await renderEmail(
-        EmailTemplate.SUPPORT_MESSAGE,
-        dto,
-        this.mailConfigService,
-      ),
+  // The copy for the sender is a courtesy: it neither delays nor fails the call.
+  void this.mailService
+    .sendEmail(dto.email, `Support Message Received – ${dto.subject}`, html)
+    .catch((error) =>
+      console.error("Support message copy was not sent:", error?.message),
     );
 
-    await this.mailService.sendEmail(
-      process.env.SUPPORT_EMAIL ||
-        "support@norbikasset.com",
-      `New Support Message – ${dto.subject}`,
-      await renderEmail(
-        EmailTemplate.SUPPORT_MESSAGE,
-        dto,
-        this.mailConfigService,
-      ),
-    );
-  } catch (error) {
-    console.error(
-      "Support message email failed:",
-      error,
-    );
-  }
+  return {
+    success: true,
+    message: "Message sent successfully",
+  };
 }
 
   async getTickets({ status, period, page, limit, systemUserId }) {

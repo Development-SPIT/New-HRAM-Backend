@@ -43,6 +43,8 @@ import { UserImportExportService } from './services/user-import-export.service';
 import { InAppNotificationService } from './services/in-app-notification.service';
 import { BillingRestrictionService } from './services/billing-restriction.service';
 import {
+  requireId,
+  validateDesignationPayload,
   validateUserIds,
   validateUserPayload,
 } from './user-payload.validation';
@@ -293,12 +295,10 @@ export class OrganizationalProfileController {
     @Query('id') id: string,
     @Body() editDto: EditDepartmentDto,
   ) {
-    try {
-      return this.departmentService.editDepartment(+id, editDto);
-    } catch (error) {
-      console.error(error);
-      throw new BadRequestException('Failed to edit department');
-    }
+    return this.departmentService.editDepartment(
+      requireId(id, 'id'),
+      editDto,
+    );
   }
 
   // vk adding Designations
@@ -308,11 +308,8 @@ export class OrganizationalProfileController {
   async setDesignationsValues(
     @Body() CreateDesignationDto: CreateDesignationDto,
   ) {
-    try {
-      return this.designationService.createDesignations(CreateDesignationDto);
-    } catch (error) {
-      console.error(error);
-    }
+    validateDesignationPayload(CreateDesignationDto);
+    return this.designationService.createDesignations(CreateDesignationDto);
   }
 
   @Post('editDesignation')
@@ -1131,6 +1128,7 @@ export class OrganizationalProfileController {
         data: null,
       };
     }
+    requireId(branchId, 'branch_id');
 
     const scopedBranchIds = JSON.parse(req.cookies?.branch_access || '[]').map(
       Number,
@@ -1184,12 +1182,13 @@ export class OrganizationalProfileController {
             scopedBranchIds,
           );
       } else {
-        branchIds = Array.isArray(body.branch_id)
+        const requested = body?.branch_id?.length && Array.isArray(body.branch_id)
           ? body.branch_id
-          : [body.branch_id];
+          : [body?.branch_id];
+        branchIds = requested.map((id: any) => requireId(id, 'branch_id'));
         const { branchIds: scopedBranchIds } = getOrganizationMetadata(req);
         this.branchService.assertBranchesWithinScope(
-          branchIds.map(Number),
+          branchIds,
           scopedBranchIds,
         );
       }
@@ -1203,6 +1202,7 @@ export class OrganizationalProfileController {
 
       return res.status(HttpStatus.OK).json(result);
     } catch (error) {
+      if (error instanceof BadRequestException) throw error;
       console.error('❌ Error deleting branch:', error);
       return res.status(HttpStatus.INTERNAL_SERVER_ERROR).json({
         success: false,

@@ -14,6 +14,7 @@
     "start:debug": "nest start --debug --watch",
     "start:prod": "node dist/main",
     "generate-key": "node -e \"const f=require('fs'),p='keys/private.pem';if(f.existsSync(p))throw Error(p+' already exists');f.mkdirSync('keys',{recursive:true});f.writeFileSync(p,require('crypto').generateKeyPairSync('rsa',{modulusLength:2048}).privateKey.export({type:'pkcs8',format:'pem'}),{mode:384});console.log('Created '+p)\"",
+    "set-mail-account": "node dist/common/mail/set-mail-account.js",
     "lint": "eslint \"src/**/*.ts\"",
     "test": "jest",
     "test:watch": "jest --watch",

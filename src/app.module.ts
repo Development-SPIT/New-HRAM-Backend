@@ -2,12 +2,12 @@ import { MiddlewareConsumer, Module, NestModule } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { APP_GUARD, APP_INTERCEPTOR } from '@nestjs/core';
 import { ScheduleModule } from '@nestjs/schedule';
-import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
+import { ThrottlerModule } from '@nestjs/throttler';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import cookieParser from 'cookie-parser';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
-import { accountThrottler } from './auth/account-throttle';
+import { accountThrottler, UserThrottlerGuard } from './auth/account-throttle';
 import { AuthModule } from './auth/auth.module';
 import { buildDbSsl } from './common/config/db-ssl';
 import { OrgContextMiddleware } from './common/context/org-context.middleware';
@@ -74,7 +74,7 @@ import { SupportModule } from './support/support.module';
     TenantSearchPathService,
     {
       provide: APP_GUARD,
-      useClass: ThrottlerGuard,
+      useClass: UserThrottlerGuard,
     },
     // Activity trail (role changes, user changes, exports). Logs only; changes nothing.
     {

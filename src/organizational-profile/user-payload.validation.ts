@@ -97,6 +97,9 @@ export function validateUserPayload(
       errors.push('password must be a string');
     }
   }
+  if (isCreate && isBlank(payload.password) && payload.invite_user !== true) {
+    errors.push('password is required unless the user is invited');
+  }
 
   for (const key of [
     'role_id',
@@ -131,6 +134,25 @@ export function validateUserPayload(
   if (errors.length) {
     throw new BadRequestException(errors.join('; '));
   }
+}
+
+/** Returns the id as a number, or 400 when it is not a positive integer. */
+export function requireId(value: any, name: string): number {
+  if (!isValidId(value)) {
+    throw new BadRequestException(`${name} must be a positive integer`);
+  }
+  return Number(value);
+}
+
+/** The names must be lists of text and the department a valid id (400 otherwise). */
+export function validateDesignationPayload(body: any): void {
+  const isTextList = (v: any) =>
+    v === undefined ||
+    (Array.isArray(v) && v.every((name) => typeof name === 'string'));
+  if (!body || !isTextList(body.newDesignationNames) || !isTextList(body.existingDesignationNames)) {
+    throw new BadRequestException('Designation names must be a list of text values');
+  }
+  if (!isBlank(body.departmentId)) requireId(body.departmentId, 'departmentId');
 }
 
 /** Normalises the delete body to a validated id list (400 on anything else). */

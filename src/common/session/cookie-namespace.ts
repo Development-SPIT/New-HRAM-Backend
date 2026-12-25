@@ -102,10 +102,6 @@ export function cookieNamespaceMiddleware() {
 
       (res as any).clearCookie = (name: string, options?: CookieOptions) =>
         originalClear(toWireName(name, prefix), options);
-
-      // Escape hatch used only to delete pre-namespacing (legacy) cookies.
-      (res as any).clearRawCookie = (name: string, options?: CookieOptions) =>
-        originalClear(name, options);
     }
 
     next();

@@ -21,10 +21,22 @@ The API runs on port 8014. `http://localhost:8014/health` shows if it is up.
 |---|---|
 | Build | `npm run build` |
 | Start the build | `npm start` |
+| Store the e-mail account | `npm run set-mail-account` |
 | Tests | `npm test` |
 | Code check | `npm run lint` |
 
 A server needs `dist`, `node_modules`, `package.json`, `.env` and `keys`. Uploaded files are stored in `uploads`: include that folder in the backup.
+
+## E-mail account
+
+HRMS sends sign-in codes (two-step sign-in) and support messages itself. Without an e-mail account both stop with an error. All other e-mails go through Billing.
+
+1. Run `npm run build`, then `npm run set-mail-account`.
+2. Enter the mail server, port, user, password and sender. The password is not shown.
+3. The command signs in to the mail server first. It saves only when that works, and replaces the account used before.
+4. Restart the backend.
+
+The password is stored encrypted with `COOKIES_ENCRYPTION`. After a change of that key, run the command again.
 
 ## Billing
 

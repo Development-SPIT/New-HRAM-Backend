@@ -69,7 +69,7 @@ async function bootstrap() {
     methods: 'GET, POST, PUT, PATCH, DELETE, OPTIONS',
     allowedHeaders: 'Content-Type, Authorization, X-API-KEY, x-branch-access, x-session-fp',
     credentials: true,
-    exposedHeaders: ['Content-Disposition'],
+    exposedHeaders: ['Content-Disposition', 'Retry-After'],
   });
 
   app.use(

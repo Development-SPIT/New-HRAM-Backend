@@ -1,10 +1,9 @@
-import { Injectable, InternalServerErrorException } from '@nestjs/common';
-import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { Injectable, ServiceUnavailableException } from '@nestjs/common';
 import * as nodemailer from 'nodemailer';
-import { MailConfig } from './entities/email-config.entity';
 import { MailConfigService } from './mail-config.service';
-import { safeErrorMessage } from 'src/common/errors/safe-error-message';
+
+const MAIL_NOT_SENT =
+  'The e-mail could not be sent. Please try again later or contact your administrator.';
 
 @Injectable()
 export class MailService {
@@ -18,7 +17,8 @@ export class MailService {
     const mailConfig = await this.mailConfigService.getMailConfig();
     
     if (!mailConfig) {
-      throw new InternalServerErrorException('Mail configuration not found in the database.');
+      console.error('No active e-mail account in mail_config. Run: npm run set-mail-account');
+      throw new ServiceUnavailableException(MAIL_NOT_SENT);
     }
 
     // Create transporter using database configuration
@@ -32,9 +32,14 @@ export class MailService {
         user: mailConfig.smtpUsername,
         pass: mailConfig.smtpPassword,
       },
+      // The user waits for the result; the nodemailer default is two minutes.
+      connectionTimeout: 10_000,
+      greetingTimeout: 10_000,
+      socketTimeout: 20_000,
     });
   }
 
+  /** Sends one e-mail and throws when it was not accepted by the mail server. */
   async sendEmail(to: string, subject: string, emailHtml: string) {
     if (!this.transporter) {
       await this.initializeTransporter();
@@ -43,7 +48,7 @@ export class MailService {
     const mailConfig = await this.mailConfigService.getMailConfig();
 
     if (!mailConfig) {
-      return { success: false, message: 'Mail configuration not found' };
+      throw new ServiceUnavailableException(MAIL_NOT_SENT);
     }
 
     const mailOptions = {
@@ -58,7 +63,7 @@ export class MailService {
       return { success: true, message: 'Email sent successfully!' };
     } catch (error) {
       console.error('Error sending email:', error);
-      return { success: false, message: 'Failed to send email', error: safeErrorMessage(error) };
+      throw new ServiceUnavailableException(MAIL_NOT_SENT);
     }
   }
 }

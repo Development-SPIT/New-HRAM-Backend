@@ -68,7 +68,6 @@
   "organizational-profile/organizational-profile.controller.ts::uploadUserProfileImage",
   "organizational-profile/policy-builder.controller.ts::getPoliciesByRole",
   "roles_permissions/roles_permissions.controller.ts::getAllRolesForDropdown",
-  "support/support.controller.ts::createTicket",
   "support/support.controller.ts::getSingleTicket",
   "support/support.controller.ts::getTickets",
   "support/support.controller.ts::syncTicketStatus"

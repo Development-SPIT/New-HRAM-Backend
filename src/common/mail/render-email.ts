@@ -105,7 +105,7 @@ export async function renderEmail(
   const emailProps = {
     ...props,
     mailReply: props.mailReply || defaultMailReply, // Use provided value or default
-    companyName: mailConfig.smtpFromName,
+    companyName: mailConfig?.smtpFromName,
     // companyLogo: props.companyLogo || defaultCompanyLogo,
   };
 

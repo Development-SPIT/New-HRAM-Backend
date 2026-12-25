@@ -7,6 +7,7 @@ import {
   Injectable,
   InternalServerErrorException,
   NotFoundException,
+  ServiceUnavailableException,
   UnauthorizedException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
@@ -51,7 +52,6 @@ import {
   authCookieOptions,
   clearCookieOptions,
   getRememberMeMaxAgeMs,
-  legacyClearCookieOptionVariants,
 } from '../common/config/cookie.config';
 import {
   decrypt,
@@ -70,7 +70,6 @@ import {
   issuePasswordLinkToken,
   verifyPasswordLinkToken,
 } from '../common/session/password-reset-token';
-import { getAuthCookiePrefix } from '../common/session/cookie-namespace';
 import {
   assertSpecialPermission,
   requireAuthContext,
@@ -398,7 +397,8 @@ export class AuthService {
     } catch (error) {
       console.error('Error from login:', error);
       throw error instanceof UnauthorizedException ||
-        error instanceof BadRequestException
+        error instanceof BadRequestException ||
+        error instanceof ServiceUnavailableException
         ? error
         : new InternalServerErrorException('Internal server error');
     }
@@ -674,36 +674,13 @@ export class AuthService {
   }
 
   /**
-   * Deletes every auth cookie.
-   *
-   * A browser only drops a cookie when the clearing Set-Cookie matches the one
-   * that created it on name/path/domain and the security attributes. Sessions
-   * started on an older build may hold cookies written with different flags, so
-   * we emit the current options plus the legacy matrix. This is what makes
-   * "logout actually logs you out" true across a deploy.
+   * Deletes every auth cookie. One header per cookie is enough: HRMS has always
+   * written them with the same path and domain.
    */
   clearAuthCookies(response: Response) {
-    const variants = [
-      clearCookieOptions(),
-      ...legacyClearCookieOptionVariants(),
-    ];
-
     AUTH_COOKIE_NAMES.forEach((name) => {
-      variants.forEach((opts) => {
-        response.clearCookie(name, opts);
-      });
+      response.clearCookie(name, clearCookieOptions());
     });
-
-    // HRMS never wrote un-prefixed cookies: a plain `jwtToken` on this host
-    // belongs to another application, so it is left alone unless asked for.
-    const clearRaw = (response as any).clearRawCookie;
-    const legacyEnabled =
-      (process.env.AUTH_COOKIE_CLEAR_LEGACY || 'false').toLowerCase() === 'true';
-    if (typeof clearRaw === 'function' && getAuthCookiePrefix() && legacyEnabled) {
-      AUTH_COOKIE_NAMES.forEach((name) => {
-        variants.forEach((opts) => clearRaw(name, opts));
-      });
-    }
   }
 
   // ===========================================================================

@@ -4,7 +4,7 @@ import { Test } from '@nestjs/testing';
 import { APP_GUARD } from '@nestjs/core';
 import { NestExpressApplication } from '@nestjs/platform-express';
 import { ThrottlerGuard, ThrottlerModule, Throttle } from '@nestjs/throttler';
-import { AuthThrottle, accountThrottler, accountIdentifier } from './account-throttle';
+import { AuthThrottle, UserThrottlerGuard, accountThrottler, accountIdentifier } from './account-throttle';
 
 @Controller('auth')
 class Fake {
@@ -112,5 +112,46 @@ describe('guard only on the controller (like Billing)', () => {
     expect(c[5]).toBe(429);
     expect(await post(url, '/b/login', { email: 'other@x.com' }, '203.0.113.9')).toBe(201);
     await app.close();
+  });
+});
+
+describe('normal limit per signed-in user', () => {
+  let app: any, url: string;
+  beforeEach(async () => {
+    const mod = await Test.createTestingModule({
+      imports: [ThrottlerModule.forRoot([{ ttl: 60000, limit: 120 }, accountThrottler])],
+      controllers: [Fake],
+      providers: [{ provide: APP_GUARD, useClass: UserThrottlerGuard }],
+    }).compile();
+    app = mod.createNestApplication<NestExpressApplication>();
+    // Stands in for sessionBindingMiddleware, which sets the verified claims.
+    app.use((req: any, _res: any, next: () => void) => {
+      if (req.headers['x-test-user']) req.sessionClaims = { userId: Number(req.headers['x-test-user']) };
+      next();
+    });
+    await app.listen(0);
+    url = (await app.getUrl()).replace('[::1]', 'localhost');
+  });
+  afterEach(async () => app.close());
+  const call = (p: string, user?: string, cookie?: string) =>
+    fetch(url + p, {
+      method: 'POST',
+      headers: { ...(user ? { 'x-test-user': user } : {}), ...(cookie ? { cookie } : {}) },
+    }).then((r) => r.status);
+
+  it('colleagues behind one IP have their own bucket', async () => {
+    for (let i = 0; i < 3; i++) expect(await call('/auth/ip-only', '1')).toBe(201);
+    expect(await call('/auth/ip-only', '1')).toBe(429);
+    expect(await call('/auth/ip-only', '2')).toBe(201);
+  });
+
+  it('visitors without a verified session share the IP bucket', async () => {
+    for (let i = 0; i < 3; i++) await call('/auth/ip-only', undefined, `system_user_id=${i}`);
+    expect(await call('/auth/ip-only', undefined, 'system_user_id=9')).toBe(429);
+  });
+
+  it('sign-in style routes stay limited per IP for signed-in users too', async () => {
+    for (let i = 0; i < 30; i++) expect(await call('/auth/reset', String(i + 1))).toBe(201);
+    expect(await call('/auth/reset', '99')).toBe(429);
   });
 });
