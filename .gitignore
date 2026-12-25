@@ -1,0 +1,30 @@
+# Settings and keys (never commit)
+.env
+.env.*
+!.env.example
+/keys/
+
+# Files uploaded by customers (never commit)
+/uploads/
+
+# Dependencies and build output
+/node_modules
+/dist
+/coverage
+
+# Logs and temporary files
+logs
+*.log
+.temp
+.tmp
+*.pid
+
+# OS and editors
+.DS_Store
+Thumbs.db
+.idea
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
