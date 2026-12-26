@@ -16,7 +16,7 @@ import { decrypt } from '../encryption_decryption/crypto-utils';
  *
  * Every access token now carries `userId`, `organizationSchema`, `orgId`,
  * `sid` (session id) and `app` inside its encrypted payload. `app` is mandatory:
- * a token of Norbik Asset or Billing is never accepted here. A request is only
+ * a token of Norbik HRMS or Billing is never accepted here. A request is only
  * allowed to keep its identity cookies when they agree with the token:
  *
  *   system_user_id        ⇔ token.userId

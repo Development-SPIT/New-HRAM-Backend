@@ -80,7 +80,7 @@ async function bootstrap() {
 
   // Session hardening — order matters:
   //   1. cookieNamespaceMiddleware: `nh_jwtToken` → `jwtToken`; drops auth
-  //      cookies of other apps on the same host (Asset, Billing).
+  //      cookies of other apps on the same host (HRMS, Billing).
   //   2. originCheckMiddleware: other websites cannot change data with the
   //      visitor's session cookies.
   //   3. sessionBindingMiddleware: identity cookies must match the signed
@@ -145,7 +145,7 @@ async function bootstrap() {
   }
 
   // HOST=127.0.0.1 in production: only nginx on the same VM can reach the API.
-  // Port 8014 keeps HRMS apart from Asset (8013) and Billing (8012).
+  // Port 8014 keeps HRMS apart from HRMS (8013) and Billing (8012).
   const port = Number(process.env.PORT ?? 8014);
   const host = process.env.HOST || '0.0.0.0';
   await app.listen(port, host);

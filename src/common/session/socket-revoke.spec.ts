@@ -33,7 +33,7 @@ describe('revokeSockets', () => {
     expect(post.mock.calls[0][1]).toEqual({ productId: 2, systemUserId: 70, exceptSessionId: SID2 });
   });
 
-  it('does not send an account id while Billing cannot tell HRMS and Asset apart', () => {
+  it('does not send an account id while Billing cannot tell HRMS and HRMS apart', () => {
     delete process.env.BILLING_HRMS_ENABLED;
     revokeSockets({ systemUserId: 70 });
     expect(post).not.toHaveBeenCalled();

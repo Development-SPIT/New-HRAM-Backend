@@ -1001,7 +1001,7 @@ export class OrganizationalProfileController {
 
   @Post('billing-asset-restrictions')
   @UseGuards(ApiKeyGuard, JwtAuthGuard)
-  async getBillingAssetRestrictionsFromSession(
+  async getBillingHrmsRestrictionsFromSession(
     @Req() req: any,
     @Res() res: Response,
   ) {
@@ -1027,7 +1027,7 @@ export class OrganizationalProfileController {
       }
 
       const data =
-        await this.billingRestrictionService.getBillingAssetRestrictionsFromSession(
+        await this.billingRestrictionService.getBillingHrmsRestrictionsFromSession(
           orgId,
           userId,
         );

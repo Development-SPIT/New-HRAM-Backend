@@ -105,7 +105,7 @@ export function checkUploadsAccess(
   }
 
   // Every HRMS upload is stored under `uploads/<orgId>/`, so any other path has
-  // no known owner and is refused (Asset allows it to any signed-in user).
+  // no known owner and is refused (HRMS allows it to any signed-in user).
   return unverifiedOrg;
 }
 

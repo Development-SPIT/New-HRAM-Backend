@@ -1,9 +1,9 @@
 -- Shared tables of the HRMS database (schema: public).
 -- Execution order: database_docs/README.md. Rollback: 01_create_public_tables_rollback.sql
 -- Run once on an empty HRMS database, before the first organization is created.
--- Never run this file on the Asset or Billing database.
+-- Never run this file on the HRMS or Billing database.
 --
--- Structure: Asset table documents (database_docs/public and
+-- Structure: HRMS table documents (database_docs/public and
 -- database_docs/tables/organization-register) and the HRMS entities.
 -- Safe to repeat: existing objects are not changed.
 
@@ -39,7 +39,7 @@ CREATE TABLE IF NOT EXISTS public.industry_type_config (
   is_deleted    boolean DEFAULT false,
   CONSTRAINT industry_type_config_industry_name_key UNIQUE (industry_name)
 );
--- Same sequence name as in Asset, so its lookup data can be loaded unchanged
+-- Same sequence name as in HRMS, so its lookup data can be loaded unchanged
 ALTER SEQUENCE IF EXISTS public.industry_type_config_industry_id_seq RENAME TO industrytype_industry_id_seq;
 CREATE INDEX IF NOT EXISTS idx_industry_type_config_active_deleted
   ON public.industry_type_config (is_active, is_deleted);
@@ -53,7 +53,7 @@ CREATE TABLE IF NOT EXISTS public.department_config (
   is_deleted      boolean DEFAULT false,
   CONSTRAINT department_config_department_name_key UNIQUE (department_name)
 );
--- Same sequence name as in Asset, so its lookup data can be loaded unchanged
+-- Same sequence name as in HRMS, so its lookup data can be loaded unchanged
 ALTER SEQUENCE IF EXISTS public.department_config_department_id_seq RENAME TO department_department_id_seq;
 CREATE INDEX IF NOT EXISTS idx_department_config_active_deleted
   ON public.department_config (is_active, is_deleted);
@@ -70,14 +70,14 @@ CREATE TABLE IF NOT EXISTS public.designation_config (
   CONSTRAINT designation_config_department_id_fkey FOREIGN KEY (department_id)
     REFERENCES public.department_config (department_id)
 );
--- Same sequence name as in Asset, so its lookup data can be loaded unchanged
+-- Same sequence name as in HRMS, so its lookup data can be loaded unchanged
 ALTER SEQUENCE IF EXISTS public.designation_config_designation_id_seq RENAME TO designation_designation_id_seq;
 CREATE INDEX IF NOT EXISTS idx_designation_config_active_deleted
   ON public.designation_config (is_active, is_deleted);
 CREATE INDEX IF NOT EXISTS idx_designation_config_department
   ON public.designation_config (department_id);
 
--- Not documented in Asset: types and index are taken from the entity and its query
+-- Not documented in HRMS: types and index are taken from the entity and its query
 CREATE TABLE IF NOT EXISTS public.pincode_mapping (
   id      serial PRIMARY KEY,
   pincode character varying(10) NOT NULL,
@@ -218,8 +218,8 @@ CREATE INDEX IF NOT EXISTS idx_subscriptions_plan_payment
   ON public.subscriptions (plan_id, payment_status);
 
 -- Plan limits copied from Billing. The name is kept because the HRMS code and
--- the Billing calls use it; it holds no asset data.
-CREATE TABLE IF NOT EXISTS public.asset_limitations (
+-- the Billing calls use it; it holds no hrms data.
+CREATE TABLE IF NOT EXISTS public.hrms_limitations (
   limitation_id  serial PRIMARY KEY,
   org_id         integer NOT NULL,
   plan_id        integer NOT NULL,
@@ -234,11 +234,11 @@ CREATE TABLE IF NOT EXISTS public.asset_limitations (
   billing_org_id integer,
   current_usage  character varying
 );
-CREATE INDEX IF NOT EXISTS idx_asset_limitations_billing_org
-  ON public.asset_limitations (billing_org_id)
+CREATE INDEX IF NOT EXISTS idx_hrms_limitations_billing_org
+  ON public.hrms_limitations (billing_org_id)
   WHERE is_deleted = false;
-CREATE INDEX IF NOT EXISTS idx_asset_limitations_org_plan_feature_active
-  ON public.asset_limitations (org_id, plan_id, feature_id, is_active)
+CREATE INDEX IF NOT EXISTS idx_hrms_limitations_org_plan_feature_active
+  ON public.hrms_limitations (org_id, plan_id, feature_id, is_active)
   WHERE is_deleted = false;
 
 -- ============================================================
@@ -298,7 +298,7 @@ CREATE TABLE IF NOT EXISTS public.sms_config (
   CONSTRAINT sms_config_api_key_encrypted CHECK (api_key LIKE 'gcm:%')
 );
 
--- Not documented in Asset: types are taken from the entity
+-- Not documented in HRMS: types are taken from the entity
 CREATE TABLE IF NOT EXISTS public.config (
   id    serial PRIMARY KEY,
   key   character varying NOT NULL,

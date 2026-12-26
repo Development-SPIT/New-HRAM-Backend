@@ -12,7 +12,7 @@ import { SignJWT } from 'jose';
  * Signed with SOCKET_TICKET_SECRET (the same value must be set in both apps).
  * Fails closed: no secret, or a secret shorter than 32 characters, means no ticket.
  */
-// Its own issuer: Asset and HRMS ids overlap, so Billing must tell them apart.
+// Its own issuer: HRMS and HRMS ids overlap, so Billing must tell them apart.
 export const SOCKET_TICKET_ISSUER = 'hrms';
 export const SOCKET_TICKET_AUDIENCE = 'bell-socket';
 export const SOCKET_TICKET_TTL_SEC = 60;

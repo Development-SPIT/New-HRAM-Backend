@@ -27,7 +27,7 @@ export function encrypt(data: string | null | undefined): string | null {
 
 /**
  * Decrypts an AES-256-GCM payload and throws when it was changed in any way.
- * Unlike Asset there is no AES-CBC fallback: HRMS has no old data, and CBC
+ * Unlike HRMS there is no AES-CBC fallback: HRMS has no old data, and CBC
  * values carry no integrity check.
  */
 export function decrypt(encryptedData: string): string {

@@ -1,6 +1,6 @@
 # Norbik HRMS backend
 
-NestJS 10, PostgreSQL and Redis. It has its own database, settings and keys, and does not use the Asset backend.
+NestJS 10, PostgreSQL and Redis. It has its own database, settings and keys, and does not use the HRMS backend.
 
 ## First start
 
@@ -40,4 +40,4 @@ The password is stored encrypted with `COOKIES_ENCRYPTION`. After a change of th
 
 ## Billing
 
-HRMS uses the same Billing application as Asset. Keep `BILLING_HRMS_ENABLED=false` until the running Billing backend has HRMS support and its `HRMS_API_URL` points here. While it is `false`, no organization can register and no e-mail is sent through Billing. Set `NEXT_PUBLIC_BILLING_HRMS_ENABLED` in the frontend to the same value.
+HRMS uses the same Billing application as HRMS. Keep `BILLING_HRMS_ENABLED=false` until the running Billing backend has HRMS support and its `HRMS_API_URL` points here. While it is `false`, no organization can register and no e-mail is sent through Billing. Set `NEXT_PUBLIC_BILLING_HRMS_ENABLED` in the frontend to the same value.

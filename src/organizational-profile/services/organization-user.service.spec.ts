@@ -36,7 +36,7 @@ describe('OrganizationUserService user management', () => {
   it('createNewUser returns 403 when the billing limit is 0 (NA-3925)', async () => {
     process.env.ENABLE_FEATURE_RESTRICTION = 'true';
     RestrictionUtil.checkRestrictionAndLimitation = async () => ({
-      assetRestriction: {},
+      hrmsRestriction: {},
       billingRestriction: { value: 0 },
     });
     const svc = mk({
@@ -52,7 +52,7 @@ describe('OrganizationUserService user management', () => {
   it('createNewUser does not hit the limit while seats remain (NA-3925)', async () => {
     process.env.ENABLE_FEATURE_RESTRICTION = 'true';
     RestrictionUtil.checkRestrictionAndLimitation = async () => ({
-      assetRestriction: {},
+      hrmsRestriction: {},
       billingRestriction: { value: 5 },
     });
     const svc = mk({

@@ -16,7 +16,7 @@ import { User } from 'src/organizational-profile/entity/organizational-user.enti
 import { RegisterUserLogin } from 'src/organization_register/entities/register-user-login.entity';
 import { Session } from 'src/organizational-profile/public_schema_entity/sessions.entity';
 import { MailConfig } from 'src/common/mail/entities/email-config.entity'; // ✅ Add MailConfig entity
-import { AssetLimitation } from 'src/organizational-profile/public_schema_entity/asset-limitation.entity';
+import { HrmsLimitation } from 'src/organizational-profile/public_schema_entity/limitation.entity';
 import { SupportTicket } from './entities/support-ticket.entity';
 import { RegisterOrganization } from 'src/organization_register/entities/register-organization.entity';
 
@@ -45,7 +45,7 @@ import { PolicyBuilderModule } from 'src/organizational-profile/policy-builder.m
       MailConfig, // ✅ Required for MailConfigService injection
             RegisterOrganization,
 
-      AssetLimitation,
+      HrmsLimitation,
       SupportTicket,
       OrganizationSetupProgress,
       UserSetupProgress

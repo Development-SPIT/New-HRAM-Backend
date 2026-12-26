@@ -670,7 +670,7 @@ export class UserImportExportService {
     let totalUsersBefore = 0;
 
     if (enableFeatureRestriction) {
-      const { assetRestriction, billingRestriction } =
+      const { hrmsRestriction, billingRestriction } =
         await RestrictionUtil.checkRestrictionAndLimitation(
           organizationId,
           featureIdForUserCreation,
@@ -678,8 +678,8 @@ export class UserImportExportService {
 
       if (billingRestriction?.value) {
         maxUsers = Number(billingRestriction.value);
-      } else if (assetRestriction?.overrideValue) {
-        maxUsers = Number(assetRestriction.overrideValue);
+      } else if (hrmsRestriction?.overrideValue) {
+        maxUsers = Number(hrmsRestriction.overrideValue);
       }
 
       if (maxUsers !== null) {

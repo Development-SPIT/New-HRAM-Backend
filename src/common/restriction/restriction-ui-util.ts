@@ -33,10 +33,10 @@ export class RestrictionUIUtil {
         );
       }
 
-      const assetRestriction = hrmsResponse.data.data;
+      const hrmsRestriction = hrmsResponse.data.data;
 
       const billingOrgId =
-        assetRestriction.billing_org_id ?? assetRestriction.billingOrgId;
+        hrmsRestriction.billing_org_id ?? hrmsRestriction.billingOrgId;
 
       if (!billingOrgId) {
         throw new HttpException(
@@ -50,18 +50,18 @@ export class RestrictionUIUtil {
       // ============================
 
       const limitValue =
-        assetRestriction.overrideValue ?? assetRestriction.defaultValue;
+        hrmsRestriction.overrideValue ?? hrmsRestriction.defaultValue;
 
-      const currentUsage = Number(assetRestriction.currentUsage ?? 0);
+      const currentUsage = Number(hrmsRestriction.currentUsage ?? 0);
 
-      let assetLimitReached = false;
+      let hrmsLimitReached = false;
 
       if (
         limitValue !== null &&
         limitValue !== undefined &&
         String(limitValue).toLowerCase() !== 'unlimited'
       ) {
-        assetLimitReached = currentUsage >= Number(limitValue);
+        hrmsLimitReached = currentUsage >= Number(limitValue);
       }
 
       // ============================
@@ -99,13 +99,13 @@ export class RestrictionUIUtil {
       // ============================
 
       const allowed =
-        !assetLimitReached && billingRestriction.limit_reached === false;
+        !hrmsLimitReached && billingRestriction.limit_reached === false;
 
       return {
         allowed,
-        assetRestriction: {
-          ...assetRestriction,
-          limitReached: assetLimitReached,
+        hrmsRestriction: {
+          ...hrmsRestriction,
+          limitReached: hrmsLimitReached,
         },
         billingRestriction,
       };

@@ -3,7 +3,7 @@ export const HRMS_PRODUCT_ID = 2;
 
 /**
  * Turn on only when the running Billing backend supports HRMS. An older Billing
- * ignores the product and would store HRMS data under the Asset organization or
+ * ignores the product and would store HRMS data under the HRMS organization or
  * user that happens to have the same id.
  */
 export function isBillingReadyForHrms(

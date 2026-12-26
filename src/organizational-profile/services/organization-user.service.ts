@@ -1089,7 +1089,7 @@ export class OrganizationUserService {
     // STEP 1: Restriction Check
     // ==============================
     if (enableFeatureRestriction) {
-      const { assetRestriction, billingRestriction } =
+      const { hrmsRestriction, billingRestriction } =
         await RestrictionUtil.checkRestrictionAndLimitation(
           organizationId,
           featureIdForUserCreation,
@@ -1101,8 +1101,8 @@ export class OrganizationUserService {
         v !== undefined && v !== null && v !== '' && !isNaN(Number(v));
       if (hasValue(billingRestriction?.value)) {
         maxUsers = Number(billingRestriction.value);
-      } else if (hasValue(assetRestriction?.overrideValue)) {
-        maxUsers = Number(assetRestriction.overrideValue);
+      } else if (hasValue(hrmsRestriction?.overrideValue)) {
+        maxUsers = Number(hrmsRestriction.overrideValue);
       }
 
       if (maxUsers !== null) {

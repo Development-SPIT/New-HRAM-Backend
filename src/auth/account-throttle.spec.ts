@@ -30,7 +30,7 @@ async function start(global: boolean) {
 const post = (url: string, p: string, body: any, ip = '203.0.113.1') =>
   fetch(url + p, { method: 'POST', headers: { 'content-type': 'application/json', 'x-forwarded-for': ip }, body: JSON.stringify(body) }).then((r) => r.status);
 
-describe('two-layer auth throttle (global guard, like Asset)', () => {
+describe('two-layer auth throttle (global guard, like HRMS)', () => {
   let app: any, url: string;
   beforeEach(async () => ({ app, url } = await start(true)));
   afterEach(async () => app.close());

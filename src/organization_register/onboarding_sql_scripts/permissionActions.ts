@@ -36,7 +36,7 @@ export class ActionsScript {
       ON CONFLICT (action_code) DO NOTHING
     `);
 
-    // Explicit ids keep the same numbers as in Asset (7 and 9 are asset
+    // Explicit ids keep the same numbers as in HRMS (7 and 9 are hrms
     // actions). They do not move the sequence, so sync it.
     await this.dataSource.query(`
       SELECT setval(

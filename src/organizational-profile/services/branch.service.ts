@@ -303,7 +303,7 @@ export class BranchService {
     // ── Restriction Check ─────────────────────────────────────────
     if (enableFeatureRestriction) {
 
-      const { assetRestriction, billingRestriction } =
+      const { hrmsRestriction, billingRestriction } =
         await RestrictionUtil.checkRestrictionAndLimitation(
           organizationId,
           featureIdForBranchCreation,
@@ -312,8 +312,8 @@ export class BranchService {
 
       if (billingRestriction?.value) {
         maxBranches = Number(billingRestriction.value);
-      } else if (assetRestriction?.overrideValue) {
-        maxBranches = Number(assetRestriction.overrideValue);
+      } else if (hrmsRestriction?.overrideValue) {
+        maxBranches = Number(hrmsRestriction.overrideValue);
       }
 
 
@@ -1640,13 +1640,13 @@ export class BranchService {
     let totalBranches = 0;
 
     if (enableFeatureRestriction) {
-      const { assetRestriction, billingRestriction } =
+      const { hrmsRestriction, billingRestriction } =
         await RestrictionUtil.checkRestrictionAndLimitation(organizationId, 1);
 
       if (billingRestriction?.value) {
         maxBranches = Number(billingRestriction.value);
-      } else if (assetRestriction?.overrideValue) {
-        maxBranches = Number(assetRestriction.overrideValue);
+      } else if (hrmsRestriction?.overrideValue) {
+        maxBranches = Number(hrmsRestriction.overrideValue);
       }
 
       totalBranches = await this.branchRepository.count({

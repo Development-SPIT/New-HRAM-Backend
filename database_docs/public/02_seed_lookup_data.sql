@@ -1,5 +1,5 @@
 -- Lookup lists of the HRMS database. Run after 01_create_public_tables.sql.
--- If lookup-data.sql (the export from Asset) is available, load it before this
+-- If lookup-data.sql (the export from HRMS) is available, load it before this
 -- file: it holds the industry types, designations and pincodes with their ids.
 -- Safe to repeat: existing rows are not changed.
 -- Rollback: 02_seed_lookup_data_rollback.sql

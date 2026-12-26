@@ -4,7 +4,7 @@
 -- Other names: add  -v db_name=<name> -v db_user=<name>
 --
 -- The user owns this database only. It must be the only user in the HRMS .env,
--- and it must never get rights on the Asset or Billing database.
+-- and it must never get rights on the HRMS or Billing database.
 -- Safe to repeat: an existing user or database is not changed.
 \set ON_ERROR_STOP on
 \if :{?db_name} \else \set db_name hrms_management \endif

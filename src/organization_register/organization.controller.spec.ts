@@ -47,7 +47,7 @@ describe('Billing -> HRMS S2S routes (APP_GUARD hardening)', () => {
   };
 
   it('store-asset-limitations is @Public() and behind InternalApiKeyGuard', () => {
-    const method = OrganizationController.prototype.storeAssetLimitations;
+    const method = OrganizationController.prototype.storeHrmsLimitations;
     expect(isPublic(method)).toBe(true);
     expect(hasInternalApiKeyGuard(method)).toBe(true);
   });
@@ -59,14 +59,14 @@ describe('Billing -> HRMS S2S routes (APP_GUARD hardening)', () => {
   });
 
   it('update-asset-limitations is @Public() and behind InternalApiKeyGuard', () => {
-    const method = OrganizationController.prototype.updateAssetLimitations;
+    const method = OrganizationController.prototype.updateHrmsLimitations;
     expect(isPublic(method)).toBe(true);
     expect(hasInternalApiKeyGuard(method)).toBe(true);
   });
 
   it('check-asset-restriction-by-feature and update-usage-count, called by HRMS itself, are behind InternalApiKeyGuard', () => {
     for (const method of [
-      OrganizationController.prototype.checkAssetRestriction,
+      OrganizationController.prototype.checkHrmsRestriction,
       OrganizationController.prototype.updateUsageCount,
     ]) {
       expect(isPublic(method)).toBe(true);

@@ -5,7 +5,7 @@ import axios from 'axios';
 import { Repository } from 'typeorm';
 import { buildInternalHeaders } from 'src/auth/internal-hmac';
 import { RegisterUserLogin } from 'src/organization_register/entities/register-user-login.entity';
-import { AssetLimitation } from '../public_schema_entity/asset-limitation.entity';
+import { HrmsLimitation } from '../public_schema_entity/limitation.entity';
 
 /** Plan limits and subscription details read from Billing. */
 @Injectable()
@@ -14,15 +14,15 @@ export class BillingRestrictionService {
     @InjectRepository(RegisterUserLogin)
     private readonly registerUser: Repository<RegisterUserLogin>,
 
-    @InjectRepository(AssetLimitation)
-    private readonly assetLimitRepo: Repository<AssetLimitation>,
+    @InjectRepository(HrmsLimitation)
+    private readonly hrmsLimitRepo: Repository<HrmsLimitation>,
   ) {}
 
   /**
    * Resolves the Billing organization ID from the HRMS DB for the authenticated tenant.
    */
   private async resolveBillingOrgId(orgId: number): Promise<number> {
-    const limitation = await this.assetLimitRepo.findOne({
+    const limitation = await this.hrmsLimitRepo.findOne({
       where: { orgId, isDeleted: false },
       order: { limitationId: 'DESC' },
     });
@@ -113,7 +113,7 @@ export class BillingRestrictionService {
   /**
    * Proxies Billing's asset-restrictions using session-derived tenant/user IDs.
    */
-  async getBillingAssetRestrictionsFromSession(orgId: number, userId: number) {
+  async getBillingHrmsRestrictionsFromSession(orgId: number, userId: number) {
     const billingOrgId = await this.resolveBillingOrgId(orgId);
     const apiUrl = `${process.env.BILLING_API_URL}/organizational-profile/asset-restrictions`;
     const response = await axios.post(

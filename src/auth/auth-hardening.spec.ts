@@ -1,5 +1,5 @@
 /**
- * Authentication Failures fix, Asset side: crypto OTPs and throttled reset routes.
+ * Authentication Failures fix, HRMS side: crypto OTPs and throttled reset routes.
  * Source-level checks, so no database or Redis is needed.
  */
 import * as fs from 'fs';

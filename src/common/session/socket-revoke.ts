@@ -42,7 +42,7 @@ export function revokeSockets(target: SocketRevokeTarget): void {
 
     const sessionId = target.sessionId ? String(target.sessionId) : undefined;
     const uid = Number(target.systemUserId);
-    // An older Billing would close the sockets of the Asset user with this id.
+    // An older Billing would close the sockets of the HRMS user with this id.
     const systemUserId =
       isBillingReadyForHrms() && Number.isInteger(uid) && uid > 0 ? uid : undefined;
     if (!sessionId && !systemUserId) return;

@@ -20,7 +20,7 @@ $$;
 -- No CASCADE: an unknown dependency stops the rollback.
 DROP TABLE
   public.in_app_notifications,
-  public.asset_limitations,
+  public.hrms_limitations,
   public.subscriptions,
   public.plans,
   public.sessions,

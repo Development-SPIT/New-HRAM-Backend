@@ -73,13 +73,13 @@ export class RestrictionUtil {
       }
 
       const finalResponse = {
-        assetRestriction: hrmsData,
+        hrmsRestriction: hrmsData,
         billingRestriction: billingResponse.data.data,
       };
 
       // 3️⃣ Combine both responses if needed
       return {
-        assetRestriction: hrmsData,
+        hrmsRestriction: hrmsData,
         billingRestriction: billingResponse.data.data,
       };
     } catch (error) {

@@ -47,7 +47,7 @@ import { OrganizationRolesPermissionModule } from 'src/organization_roles_permis
 import { RolesPermission } from 'src/roles_permissions/entities/roles_permission.entity';
 import { Module as ModuleEntity } from './entity/policy-builder/module.entity';
 import { PolicyBuilderModule } from './policy-builder.module';
-import { AssetLimitation } from './public_schema_entity/asset-limitation.entity';
+import { HrmsLimitation } from './public_schema_entity/limitation.entity';
 import { InAppNotifications } from './public_schema_entity/in_app_notifications.entity';
 import { RolesPermissionsService } from 'src/roles_permissions/roles_permissions.service';
 import { Roles } from 'src/organization_roles_permission/entity/role.entity';
@@ -64,7 +64,7 @@ dotenv.config(); // Load the .env file
       ModuleEntity, Roles, RolesPermission,
       RegisterUserLogin, RegisterOrganization, Session,
       IndustryTypes, DepartmentConifg, DesignationsConfig, Pincodes,
-      AssetLimitation, InAppNotifications,
+      HrmsLimitation, InAppNotifications,
     ]),
     DatabaseModule,
     PolicyBuilderModule,

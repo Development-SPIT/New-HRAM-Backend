@@ -1,6 +1,6 @@
 # HRMS database scripts
 
-The HRMS database is independent. No script reads or changes the Asset or Billing database, and every script stops when it finds one of them.
+The HRMS database is independent. No script reads or changes the HRMS or Billing database, and every script stops when it finds one of them.
 
 ## New database with psql: execution order
 
@@ -11,7 +11,7 @@ Run the commands in `D:\HRMS\HRMS-Backend`. The export `lookup-data.sql` is expe
 | 1 | Create the database `hrms_management` and the user `hrms_app` | `psql -h <host> -U <admin> -d postgres -f database_docs/setup/01_create_database.sql` | PostgreSQL 13 or later |
 | 2 | Set the password of `hrms_app` | `psql -h <host> -U <admin> -d postgres -c "\password hrms_app"` | 1 |
 | 3 | Create the shared tables | `psql -h <host> -U hrms_app -d hrms_management -v ON_ERROR_STOP=1 -f database_docs/public/01_create_public_tables.sql` | 2 |
-| 4 | Load the lookup data exported from Asset | `psql -h <host> -U hrms_app -d hrms_management -v ON_ERROR_STOP=1 -1 -f ../lookup-data.sql` | 3 |
+| 4 | Load the lookup data exported from HRMS | `psql -h <host> -U hrms_app -d hrms_management -v ON_ERROR_STOP=1 -1 -f ../lookup-data.sql` | 3 |
 | 5 | Add the departments and set the counters | `psql -h <host> -U hrms_app -d hrms_management -v ON_ERROR_STOP=1 -f database_docs/public/02_seed_lookup_data.sql` | 3, after 4 |
 | 6 | Put the host, port, database, user and password in the HRMS `.env` | | 2 |
 | 7 | Start the backend | | 3, 6 |
@@ -59,7 +59,7 @@ Files: `src/organization_register/onboarding_sql_scripts` and `src/organization_
 
 ## Changes after the first release
 
-1. Copy `migrations/template_all_schemas.sql` and its rollback. Name them `<ticket>_<what_it_does>_all_schemas.sql` and `<same name>_rollback.sql`, as in Asset.
+1. Copy `migrations/template_all_schemas.sql` and its rollback. Name them `<ticket>_<what_it_does>_all_schemas.sql` and `<same name>_rollback.sql`.
 2. Make the same change in the onboarding script, so that new organizations get it too.
 3. Back up the database, then run the file with `hrms_app` and `-v ON_ERROR_STOP=1`.
 
@@ -72,3 +72,7 @@ Files: `src/organization_register/onboarding_sql_scripts` and `src/organization_
 | `public/02_seed_lookup_data.sql`, `lookup-data.sql` | `public/02_seed_lookup_data_rollback.sql` | Stops when an industry type is in use |
 | Organization schema | Not needed: a failed creation leaves nothing behind | |
 | `migrations/*` | The `_rollback.sql` file next to it | Data in removed columns is lost |
+
+## Renaming the limitation table (once, on existing databases)
+
+If `hrms_management` was created before the rename of the table `asset_limitations` to `hrms_limitations`, run `migrations/rename_asset_limitations_to_hrms_limitations.sql` as `hrms_app`, after the backup. New databases do not need it. The rollback script has the old names.

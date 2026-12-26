@@ -19,7 +19,7 @@ import { MailConfigService } from 'src/common/mail/mail-config.service';
 import { MailService } from 'src/common/mail/mail.service';
 import { EmailTemplate, renderEmail } from 'src/common/mail/render-email';
 import { NotificationHelper } from 'src/common/notifications/notifications.helper';
-import { AssetLimitation } from 'src/organizational-profile/public_schema_entity/asset-limitation.entity';
+import { HrmsLimitation } from 'src/organizational-profile/public_schema_entity/limitation.entity';
 import { ResendOtpDto } from './dto/resend-otp.dto'; // Assuming you create a DTO for the request
 import { RegisterOrganization } from './entities/register-organization.entity';
 import { RegisterUserLogin } from './entities/register-user-login.entity';
@@ -39,8 +39,8 @@ export class OrganizationService {
 
     private readonly notificationHelper: NotificationHelper,
 
-    @InjectRepository(AssetLimitation)
-    private readonly assetLimitRepo: Repository<AssetLimitation>,
+    @InjectRepository(HrmsLimitation)
+    private readonly hrmsLimitRepo: Repository<HrmsLimitation>,
 
     @InjectRepository(RegisterUserLogin)
     private readonly registerUserLoginRepo: Repository<RegisterUserLogin>,
@@ -967,13 +967,13 @@ export class OrganizationService {
   }
 
 
-  async storeOrgLimitationsInAssetDB(
+  async storeOrgLimitationsInHrmsDB(
     orgId: number,
     billingOrgId: number,
     limitations: any[],
   ): Promise<void> {
     try {
-      const repo = this.dataSource.getRepository(AssetLimitation);
+      const repo = this.dataSource.getRepository(HrmsLimitation);
 
       // 🧹 Clean up existing limitations
       await repo.delete({ orgId });
@@ -1021,7 +1021,7 @@ export class OrganizationService {
   const orgId = user.organization_id;
 
   // 2️⃣ Fetch limitations OR usage (based on your need)
-  const limitations = await this.assetLimitRepo.find({
+  const limitations = await this.hrmsLimitRepo.find({
     where: {
       orgId: orgId,
       isDeleted: false,
@@ -1035,7 +1035,7 @@ export class OrganizationService {
   };
 }
 
-  async updateAssetLimitations(
+  async updateHrmsLimitations(
     billingOrgId: number,
     limitations: {
       feature_id: number;
@@ -1047,11 +1047,11 @@ export class OrganizationService {
       is_deleted?: boolean;
     }[],
   ) {
-    const updated: AssetLimitation[] = [];
+    const updated: HrmsLimitation[] = [];
 
     for (const limit of limitations) {
       // 🔹 Find existing record by billing_org_id + plan_id + feature_id
-      let existing = await this.assetLimitRepo.findOne({
+      let existing = await this.hrmsLimitRepo.findOne({
         where: {
           billingOrgId,
           planId: limit.plan_id,
@@ -1062,7 +1062,7 @@ export class OrganizationService {
 
       if (!existing) {
         // 🔹 Create new limitation if not found
-        const newLimitation = this.assetLimitRepo.create({
+        const newLimitation = this.hrmsLimitRepo.create({
           billingOrgId,
           planId: limit.plan_id,
           featureId: limit.feature_id,
@@ -1075,7 +1075,7 @@ export class OrganizationService {
           updatedAt: new Date(),
         });
 
-        const saved = await this.assetLimitRepo.save(newLimitation);
+        const saved = await this.hrmsLimitRepo.save(newLimitation);
         updated.push(saved);
       } else {
         // 🔹 Update existing limitation
@@ -1085,7 +1085,7 @@ export class OrganizationService {
         existing.isDeleted = limit.is_deleted ?? existing.isDeleted;
         existing.updatedAt = new Date();
 
-        const saved = await this.assetLimitRepo.save(existing);
+        const saved = await this.hrmsLimitRepo.save(existing);
         updated.push(saved);
       }
     }
@@ -1096,7 +1096,7 @@ export class OrganizationService {
 
   async getRestrictionByFeatureId(orgId: number, featureId: number) {
     try {
-      const repo = this.assetLimitRepo; // Injected via TypeORM
+      const repo = this.hrmsLimitRepo; // Injected via TypeORM
       const restriction = await repo.findOne({
         where: {
           orgId,
@@ -1120,7 +1120,7 @@ export class OrganizationService {
     currentValue: string,
   ) {
     // 🔹 Find existing limitation
-    const existing = await this.assetLimitRepo.findOne({
+    const existing = await this.hrmsLimitRepo.findOne({
       where: { orgId, featureId, isDeleted: false },
     });
 
@@ -1151,7 +1151,7 @@ export class OrganizationService {
     existing.currentUsage = String(newUsageValue);
     existing.updatedAt = new Date();
 
-    const saved = await this.assetLimitRepo.save(existing);
+    const saved = await this.hrmsLimitRepo.save(existing);
 
     return {
       orgId,

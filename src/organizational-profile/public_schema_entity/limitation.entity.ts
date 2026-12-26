@@ -1,7 +1,7 @@
 import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn } from 'typeorm';
 
-@Entity('asset_limitations', { schema: 'public' })
-export class AssetLimitation {
+@Entity('hrms_limitations', { schema: 'public' })
+export class HrmsLimitation {
   @PrimaryGeneratedColumn({ name: 'limitation_id' })
   limitationId: number;
 

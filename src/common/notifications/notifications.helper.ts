@@ -252,7 +252,7 @@ export class NotificationHelper {
         const accountType = mapping.account_type as AccountTypesEnum;
         const label = mapping.label;
 
-        // 🔥 Get actual context root (asset, updatedUser, etc.)
+        // 🔥 Get actual context root (hrms, updatedUser, etc.)
         const contextRoot = this.accountTypeContextMap[accountType];
 
         if (!contextRoot) {

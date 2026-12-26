@@ -67,7 +67,7 @@ export class UsageUtil {
         );
       }
 
-      // An older Billing would overwrite the count of the customer's Asset plan.
+      // An older Billing would overwrite the count of the customer's HRMS plan.
       if (!isBillingReadyForHrms()) {
         return {
           success: true,

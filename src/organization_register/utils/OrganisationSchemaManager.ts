@@ -59,7 +59,7 @@ export class OrganizationSchemaManager {
     await this.createSchema(user, await this.hashPassword(temporaryPassword));
 
     // The organization exists from here on. Billing and e-mail errors are
-    // logged and do not undo it, as in Asset.
+    // logged and do not undo it, as in HRMS.
     if (isBillingReadyForHrms()) {
       await this.syncBillingLimitations(user);
     }
@@ -138,7 +138,7 @@ export class OrganizationSchemaManager {
       await new DesignationScript(db).createDesignationTable(schemaName);
       await new BranchesScript(db).createBranchesTable(schemaName);
 
-      // User keeps id 4, as in Asset: new users without a role get id 4.
+      // User keeps id 4, as in HRMS: new users without a role get id 4.
       await roles.insertOrganizationRolesTable(schemaName, [
         {
           role_id: 1,

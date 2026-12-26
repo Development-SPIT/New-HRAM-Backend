@@ -78,7 +78,7 @@ describe('OrganizationSchemaManager', () => {
     expect(t.statements[0]).toBe('CREATE SCHEMA org_acme');
   });
 
-  it('creates no asset, location, vendor or budget objects', async () => {
+  it('creates no hrms, location, vendor or budget objects', async () => {
     const t = setup();
     await t.run();
     expect(t.statements.join('\n')).not.toMatch(

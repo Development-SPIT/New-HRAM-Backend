@@ -56,7 +56,7 @@ async verifyUserWithoutOtp(@Body('orgBillingId') orgBillingId: number) {
 @Public()
 @UseGuards(InternalApiKeyGuard)
 @Post('store-asset-limitations')
-async storeAssetLimitations(
+async storeHrmsLimitations(
   @Body() body: { orgId: number; billingOrgId: number; limitations: any[] },
   @Res() res: Response,
 ) {
@@ -71,19 +71,19 @@ async storeAssetLimitations(
         message: 'Invalid input: orgId, billingOrgId, or limitations are missing/invalid',
       });
     }
-    // 💾 Store limitations in the Asset DB
-    await this.organizationService.storeOrgLimitationsInAssetDB(orgId, billingOrgId, limitations);
+    // 💾 Store limitations in the HRMS DB
+    await this.organizationService.storeOrgLimitationsInHrmsDB(orgId, billingOrgId, limitations);
 
     return res.status(200).json({
       success: true,
       message: `✅ Limitations stored successfully for org ${orgId}`,
     });
   } catch (error) {
-    console.error('❌ Error storing asset limitations:', error);
+    console.error('❌ Error storing hrms limitations:', error);
 
     return res.status(500).json({
       success: false,
-      message: 'Failed to store asset limitations',
+      message: 'Failed to store hrms limitations',
       error: safeErrorMessage(error),
     });
   }
@@ -115,7 +115,7 @@ async getByBillingOrg(
   @Public()
   @UseGuards(InternalApiKeyGuard)
   @Post('update-asset-limitations')
-  async updateAssetLimitations(
+  async updateHrmsLimitations(
     @Body()
     body: {
       billingOrgId: number;
@@ -131,7 +131,7 @@ async getByBillingOrg(
     },
   ) {
     try {
-      const result = await this.organizationService.updateAssetLimitations(
+      const result = await this.organizationService.updateHrmsLimitations(
         body.billingOrgId,
         body.limitations,
       );
@@ -141,9 +141,9 @@ async getByBillingOrg(
         result,
       };
     } catch (error) {
-      console.error('❌ Error updating asset limitations:', error);
+      console.error('❌ Error updating hrms limitations:', error);
       throw new HttpException(
-        'Failed to update asset limitations',
+        'Failed to update hrms limitations',
         HttpStatus.INTERNAL_SERVER_ERROR,
       );
     }
@@ -152,7 +152,7 @@ async getByBillingOrg(
 @Public()
 @UseGuards(InternalApiKeyGuard)
 @Post('check-asset-restriction-by-feature')
-async checkAssetRestriction(
+async checkHrmsRestriction(
   @Body() body: { orgId: number; featureId: number },
   @Res() res: Response,
 ) {
